@@ -22,6 +22,7 @@
     <a class="pill" href="/入窑装载">入窑</a>
     <a class="pill" href="/旁路匣">旁路</a>
     <a class="pill" href="/出窑贯验">贯验</a>
+    <a class="pill" href="/禁验">禁验</a>
     <a class="pill" href="/窑规">窑规</a>
     </nav>
     <button id="btnLogout" class="ghost">注销</button>
@@ -45,6 +46,8 @@ async function boot() {
       el("div", { className: "card" }, [el("h3", { text: "在窑批" }), el("div", { className: "v", text: String(水位.在窑批) })]),
       el("div", { className: "card" }, [el("h3", { text: "旁路待处置" }), el("div", { className: "v", text: String(水位.旁路待处置) })]),
       el("div", { className: "card" }, [el("h3", { text: "已出窑检" }), el("div", { className: "v", text: String(水位.已出窑检) })]),
+      el("div", { className: "card" }, [el("h3", { text: "禁验灯" }), el("div", { className: "v" }, [chip(水位.禁验灯)])]),
+      el("div", { className: "card" }, [el("h3", { text: "禁验影" }), el("div", { className: "v", text: String(水位.禁验影) })]),
       el("div", { className: "card" }, [el("h3", { text: "启用工艺" }), el("div", { className: "v", text: String(水位.启用工艺) })]),
       el("div", { className: "card" }, [el("h3", { text: "齐套灯" }), el("div", { className: "v" }, [chip(水位.齐套灯)])]),
     ]),

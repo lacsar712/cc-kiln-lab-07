@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>禁验 · 窑火台</title>
+  <link rel="stylesheet" href="/static/css/kiln.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <div class="name">窑火台</div>
+        <div class="sub">坯批 · 工艺 · 入窑 · 旁路 · 贯验</div>
+      </div>
+    </div>
+    <nav class="pills">
+    <a class="pill" href="/">总览</a>
+    <a class="pill" href="/坯批名册">坯批</a>
+    <a class="pill" href="/工艺曲线">工艺</a>
+    <a class="pill" href="/入窑装载">入窑</a>
+    <a class="pill" href="/旁路匣">旁路</a>
+    <a class="pill" href="/出窑贯验">贯验</a>
+    <a class="pill active" href="/禁验">禁验</a>
+    <a class="pill" href="/窑规">窑规</a>
+    </nav>
+    <button id="btnLogout" class="ghost">注销</button>
+  </header>
+  <main class="wrap" id="app">
+    <p class="hint">加载中…</p>
+  </main>
+  <script src="/static/js/common.js"></script>
+  <script>
+
+async function boot() {
+  await ensureAuth();
+  const app = document.getElementById("app");
+  const msg = el("p");
+  const 卡片 = el("section", { className: "grid" });
+  const 列表 = el("div");
+  const 详情 = el("div", { className: "card" });
+  const 影盒 = el("div");
+  async function 看详情(lid) {
+    try {
+      const r = await api(`/api/禁验/${lid}`);
+      const 匣 = r.匣账 || {};
+      详情.innerHTML = "";
+      详情.append(
+        el("h3", { text: `详情 · ${r.入窑编号}` }),
+        el("p", { text: `禁因：${r.禁因}` }),
+        el("p", { text: `说明：${r.说明}` }),
+        el("p", { text: `指纹：${r.指纹}` }),
+        el("p", { text: `匣柱编号：${匣.匣柱编号 || "—"} · 匣盖态：${匣.匣盖态 || "—"} · 匣键：${匣.匣键 || "—"}` }),
+        el("p", { className: "hint", text: `匣账：${匣.编号 || "—"} · 状态：${匣.状态 || "—"}` }),
+      );
+    } catch (e) { msg.className = "err"; msg.textContent = e.message; }
+  }
+  async function reload() {
+    const 册 = await api("/api/禁验");
+    卡片.innerHTML = "";
+    [
+      ["禁验灯", 册.灯],
+      ["验影灯", 册.验影灯],
+      ["禁验", String(册.计数.禁验)],
+      ["禁验影", String(册.计数.禁验影)],
+      ["正式贯验", String(册.计数.正式贯验)],
+    ].forEach(([k, v]) => 卡片.append(el("div", { className: "card" }, [el("h3", { text: k }), el("div", { className: "v" }, [chip(v)])])));
+
+    列表.innerHTML = "";
+    列表.append(
+      el("h2", { text: "禁验列表" }),
+      table(["入窑", "匣柱编号", "匣盖态", "禁因", "指纹", "说明", "操作"], 册.禁验.map((r) => [
+        r.入窑编号, r.匣柱编号, r.匣盖态, r.禁因, r.指纹, r.说明,
+        el("button", { className: "btn", text: "详情", onclick: () => 看详情(r.入窑编号) }),
+      ])),
+    );
+    影盒.innerHTML = "";
+    影盒.append(
+      el("h2", { text: "禁验影（不得计入正式簿）" }),
+      table(["编号", "入窑", "禁因", "标记", "说明"], 册.禁验影.map((r) => [r.编号, r.入窑编号, r.禁因, chip(r.标记), r.说明])),
+    );
+  }
+  app.innerHTML = "";
+  app.append(
+    el("h2", { text: "旁路后禁贯验" }),
+    el("p", { className: "hint", text: "入匣即落禁验指纹；此后回刷匣账也拒回。匣柱/匣盖与旁路账册同键可对。" }),
+    卡片, msg, 列表, 详情, 影盒,
+  );
+  await reload();
+}
+boot().catch((e)=>{document.getElementById("app").textContent=e.message;});
+
+  </script>
+</body>
+</html>

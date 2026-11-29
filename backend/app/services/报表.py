@@ -1,7 +1,8 @@
-"""窑次日报与釉系汇总。"""
-from __future__ import annotations
+"""窑次日报与釉系汇总。
 
-from collections import defaultdict
+旁路后验影单列，不得抬合格率，也不得误标合法绿。
+"""
+from __future__ import annotations
 
 from app.db import 连接, 初始化库
 
@@ -19,14 +20,31 @@ def 釉系汇总() -> list[dict]:
 
 
 def 出窑合格率() -> dict:
+    初始化库()
     conn = 连接()
     try:
-        出 = conn.execute("SELECT COUNT(*) FROM 出窑检").fetchone()[0]
-        旁 = conn.execute("SELECT COUNT(*) FROM 旁路匣").fetchone()[0]
+        出 = conn.execute(
+            "SELECT COUNT(*) FROM 出窑检 c "
+            "WHERE NOT EXISTS (SELECT 1 FROM 禁验快照 s WHERE s.入窑编号=c.入窑编号)"
+        ).fetchone()[0]
+        影 = conn.execute(
+            "SELECT COUNT(*) FROM 出窑检 c "
+            "WHERE EXISTS (SELECT 1 FROM 禁验快照 s WHERE s.入窑编号=c.入窑编号)"
+        ).fetchone()[0]
+        旁 = conn.execute(
+            "SELECT COUNT(*) FROM 旁路匣 WHERE 状态!=?",
+            ("已作废",),
+        ).fetchone()[0]
         总 = 出 + 旁
+        if 影:
+            标记 = "禁验违例"
+        else:
+            标记 = "合规"
         return {
             "出窑检": 出,
             "旁路": 旁,
+            "禁验影": 影,
+            "标记": 标记,
             "分母": 总,
             "合格率": (round(出 / 总, 4) if 总 else None),
         }

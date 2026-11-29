@@ -17,6 +17,7 @@ from app.services import 旁路 as 旁路服
 from app.services import 统计 as 统计服
 from app.services import 说明 as 说明服
 from app.services import 贯验 as 贯验服
+from app.services import 禁验 as 禁验服
 from app.services import 窑规 as 窑规服
 from app.services import 目录 as 目录服
 from app.services import 窑位 as 窑位服
@@ -100,6 +101,7 @@ def 首页():
 @app.get("/入窑装载")
 @app.get("/旁路匣")
 @app.get("/出窑贯验")
+@app.get("/禁验")
 @app.get("/窑规")
 def 业务页():
     if not _账号():
@@ -110,6 +112,7 @@ def 业务页():
         "/入窑装载": "入窑装载.html",
         "/旁路匣": "旁路匣.html",
         "/出窑贯验": "出窑贯验.html",
+        "/禁验": "禁验.html",
         "/窑规": "窑规.html",
     }
     return _页(mapping[request.path])
@@ -271,6 +274,33 @@ def api_贯验列表():
     if err:
         return err
     return jsonify(贯验服.列表())
+
+
+@app.get("/api/贯验/候选")
+def api_贯验候选():
+    err = _护()
+    if err:
+        return err
+    return jsonify(贯验服.候选())
+
+
+@app.get("/api/禁验")
+def api_禁验册():
+    err = _护()
+    if err:
+        return err
+    return jsonify(禁验服.册())
+
+
+@app.get("/api/禁验/<lid>")
+def api_禁验详情(lid: str):
+    err = _护()
+    if err:
+        return err
+    try:
+        return jsonify(禁验服.详情(lid))
+    except ValueError as exc:
+        return jsonify({"错误": str(exc)}), 404
 
 
 @app.post("/api/贯验")

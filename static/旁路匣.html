@@ -22,6 +22,7 @@
     <a class="pill" href="/入窑装载">入窑</a>
     <a class="pill active" href="/旁路匣">旁路</a>
     <a class="pill" href="/出窑贯验">贯验</a>
+    <a class="pill" href="/禁验">禁验</a>
     <a class="pill" href="/窑规">窑规</a>
     </nav>
     <button id="btnLogout" class="ghost">注销</button>
@@ -36,8 +37,8 @@ async function boot() {
   await ensureAuth();
   const app = document.getElementById("app");
   const msg = el("p");
-  const 入窑 = await api("/api/入窑");
-  const 可选 = 入窑.filter((r)=>["在窑","待检"].includes(r.状态));
+  const 入窑 = await api("/api/贯验/候选");
+  const 可选 = 入窑;
   const 选 = el("select", { id: "入窑编号" }, 可选.map((r)=>el("option",{value:r.编号, text:`${r.编号} ${r.窑位}`})));
   const form = el("div", { className: "form" }, [
     el("label", {}, ["旁路编号", el("input", { id: "编号" })]),
@@ -49,7 +50,8 @@ async function boot() {
   async function reload() {
     const rows = await api("/api/旁路");
     box.innerHTML="";
-    box.append(table(["编号","入窑","原因","状态","入匣于"], rows.map((r)=>[r.编号,r.入窑编号,r.原因,chip(r.状态),r.入匣于])));
+    box.append(table(["编号","匣柱编号","匣盖态","入窑","原因","禁验指纹","状态","入匣于"],
+      rows.map((r)=>[r.编号,r.匣柱编号,r.匣盖态,r.入窑编号,r.原因,r.禁验指纹,chip(r.状态),r.入匣于])));
   }
   app.innerHTML="";
   app.append(el("h2",{text:"裂窑旁路匣"}), form,
